@@ -22,14 +22,25 @@ class DisputeTriageEngine:
         redacted_text = redact_pii(request.dispute_text)
         fraud_score = self.predictor.predict(request.transaction)
 
-        # Enrich retrieval query with key transaction context for better policy matching
+        # Enrich retrieval query with semantic flags (avoid raw key=value token noise)
         tx = request.transaction
-        enriched_query = (
-            f"{redacted_text} merchant_category={tx.merchant_category} "
-            f"amount={tx.amount} country_mismatch={tx.country_mismatch} "
-            f"is_card_present={tx.is_card_present} velocity_1h={tx.velocity_1h} "
-            f"account_age_days={tx.account_age_days} distance_km={tx.distance_from_home_km}"
-        )
+        semantic_hints = [tx.merchant_category.replace("_", " ")]
+        if tx.is_card_present == 0:
+            semantic_hints.append("card-not-present online")
+        else:
+            semantic_hints.append("card-present chip PIN in-person")
+        if tx.country_mismatch == 1:
+            semantic_hints.append("cross-border country mismatch overseas")
+        if tx.velocity_1h >= 4:
+            semantic_hints.append("high velocity burst rapid transactions")
+        if tx.account_age_days < 30:
+            semantic_hints.append("new account early life")
+        if tx.amount > 2500:
+            semantic_hints.append("high value transaction")
+        if tx.distance_from_home_km > 200:
+            semantic_hints.append("far from home skimming")
+
+        enriched_query = f"{redacted_text} {' '.join(semantic_hints)}"
         retrieved = self.retriever.retrieve(enriched_query, top_k=3)
         top_policy = retrieved[0]
 

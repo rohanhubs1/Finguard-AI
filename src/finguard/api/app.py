@@ -3,7 +3,9 @@
 from contextlib import asynccontextmanager
 import json
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 
+from src.finguard.api.ui import DASHBOARD_HTML
 from src.finguard.config import settings
 from src.finguard.rag.triage import DisputeTriageEngine
 from src.finguard.schemas import (
@@ -38,6 +40,11 @@ def _get_engine() -> DisputeTriageEngine:
     if _engine is None:
         _engine = DisputeTriageEngine()
     return _engine
+
+
+@app.get("/", response_class=HTMLResponse)
+async def dashboard() -> str:
+    return DASHBOARD_HTML
 
 
 @app.get("/health")

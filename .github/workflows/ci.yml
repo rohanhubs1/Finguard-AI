@@ -21,6 +21,6 @@ jobs:
           python scripts/generate_data.py
           python -m src.finguard.ml.train
       - name: Run unit & API tests
-        run: pytest -v
+        run: python -m pytest -v
       - name: Run automated evaluation gate
         run: python eval/eval.py
