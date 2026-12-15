@@ -1,0 +1,86 @@
+[
+  {
+    "policy_id": "POL-REG-E-01",
+    "title": "Unauthorized Card-Not-Present Electronic Transaction (Reg E)",
+    "category": "unauthorized_fraud",
+    "content": "Under Regulation E and zero-liability card network rules, if a cardholder reports an unauthorized card-not-present transaction within 60 days of the statement date and the fraud risk score exceeds 0.65 with country mismatch or velocity anomaly, issue provisional credit or auto-refund and immediately block and reissue the compromised card.",
+    "recommended_action": "auto_refund_and_block_card"
+  },
+  {
+    "policy_id": "POL-REG-E-02",
+    "title": "Card-Present Chip/PIN Transaction Dispute",
+    "category": "card_present",
+    "content": "When a disputed transaction was executed in-person with EMV chip or PIN verification (is_card_present=1) and distance_from_home_km is under 25 km with low fraud probability, the claim requires physical compromise verification or merchant representment before refunding. Escalate to fraud analyst if amount > $500.",
+    "recommended_action": "escalate_to_fraud_analyst"
+  },
+  {
+    "policy_id": "POL-CB-104",
+    "title": "Merchant Non-Delivery of Physical Goods (Chargeback Code 13.1)",
+    "category": "merchant_dispute",
+    "content": "If the cardholder authorized the purchase but never received the physical merchandise past the expected delivery date, and fraud risk is low, initiate merchant representment (Chargeback 13.1) requesting proof of delivery or tracking confirmation within 15 business days.",
+    "recommended_action": "request_merchant_representment"
+  },
+  {
+    "policy_id": "POL-CB-133",
+    "title": "Defective or Not-As-Described Merchandise (Chargeback Code 13.3)",
+    "category": "merchant_dispute",
+    "content": "For goods or services received damaged, defective, or materially different from the merchant description, the cardholder must first attempt merchant return. If the merchant refuses, initiate representment with supporting photos and order receipt.",
+    "recommended_action": "request_merchant_representment"
+  },
+  {
+    "policy_id": "POL-SUB-201",
+    "title": "Recurring Subscription Billing After Cancellation",
+    "category": "subscription",
+    "content": "When a customer is billed for a recurring subscription after providing cancellation confirmation, and account age is established with low fraud risk, initiate merchant representment under Cancelled Recurring Transaction rules.",
+    "recommended_action": "request_merchant_representment"
+  },
+  {
+    "policy_id": "POL-FRD-301",
+    "title": "Account Takeover & High-Velocity Burst Fraud",
+    "category": "account_takeover",
+    "content": "Multiple rapid transactions within 1 hour (velocity_1h >= 4) combined with foreign country mismatch or unusual late-night hours indicate automated card testing or account takeover. Immediately block the card, freeze active sessions, and auto-refund confirmed unauthorized charges.",
+    "recommended_action": "auto_refund_and_block_card"
+  },
+  {
+    "policy_id": "POL-FRD-305",
+    "title": "Friendly Fraud / First-Party Misuse Detection",
+    "category": "friendly_fraud",
+    "content": "If the transaction originated from the cardholder's home IP/location (country_mismatch=0, distance < 10 km), matches historical merchant category spending, and has very low fraud probability (< 0.20) on digital goods with prior usage logs, deny the unauthorized claim with device/delivery evidence.",
+    "recommended_action": "deny_dispute_with_evidence"
+  },
+  {
+    "policy_id": "POL-CRY-401",
+    "title": "Cryptocurrency & Instant Wire Transfer Irrevocability",
+    "category": "high_risk_asset",
+    "content": "Authorized peer-to-peer transfers or cryptocurrency exchange purchases where the user bypassed 2FA warnings are generally irrevocable. However, if account takeover indicators (new device, country mismatch, high velocity) are present, escalate immediately to a senior fraud analyst for compliance review.",
+    "recommended_action": "escalate_to_fraud_analyst"
+  },
+  {
+    "policy_id": "POL-HVAL-501",
+    "title": "High-Value Transaction Dual-Control Escalation",
+    "category": "escalation",
+    "content": "Any single disputed transaction exceeding $2,500 or involving luxury retail/travel with ambiguous risk signals (medium risk tier 0.35-0.65) must be escalated to a human fraud analyst for manual KYC and merchant verification before funds are released.",
+    "recommended_action": "escalate_to_fraud_analyst"
+  },
+  {
+    "policy_id": "POL-DUP-601",
+    "title": "Duplicate Processing & Double-Charge Settlement Error",
+    "category": "billing_error",
+    "content": "If two identical authorization/settlement amounts appear for the same merchant within minutes and the customer confirms only one purchase was intended, initiate merchant representment for duplicate processing without blocking the customer's card.",
+    "recommended_action": "request_merchant_representment"
+  },
+  {
+    "policy_id": "POL-NEW-701",
+    "title": "New Account Early-Life Fraud Screening",
+    "category": "new_account",
+    "content": "Accounts younger than 30 days exhibiting high-amount electronics or digital_goods purchases with country mismatch carry elevated synthetic identity risk. Escalate to fraud analyst to verify identity documents prior to issuing provisional credit.",
+    "recommended_action": "escalate_to_fraud_analyst"
+  },
+  {
+    "policy_id": "POL-ATM-801",
+    "title": "POS / ATM Skimming & Cloned Card Compromise",
+    "category": "skimming",
+    "content": "When a cardholder reports transactions occurring hundreds of kilometers away while possessing the physical card (distance_from_home_km > 200, country_mismatch=1), treat as magnetic stripe skimming or BIN attack: auto-refund and permanently block the card.",
+    "recommended_action": "auto_refund_and_block_card"
+  }
+]
