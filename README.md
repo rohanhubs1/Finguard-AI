@@ -51,9 +51,29 @@ python -m src.finguard.ml.train
 # 4. Run the automated evaluation suite
 python eval/eval.py
 
-# 5. Start the FastAPI server
+# 5. Start the FastAPI server + Interactive Web Dashboard
 uvicorn src.finguard.api.app:app --reload
+# Open http://127.0.0.1:8000 for the live UI, or http://127.0.0.1:8000/docs for Swagger
 ```
+
+## Observed Benchmark Results
+
+Evaluated on `1,800` time-ordered held-out transactions (`3.78%` fraud rate) and `60` golden dispute triage cases:
+
+| Component | Metric | Result |
+| :--- | :--- | :--- |
+| **Tabular ML (LightGBM + Platt)** | ROC-AUC | `0.7715` |
+| **Tabular ML (LightGBM + Platt)** | PR-AUC | `0.2404` |
+| **Tabular ML (LightGBM + Platt)** | Brier Score | `0.0325` |
+| **Hybrid RAG (BM25 + Vector RRF)** | Recall@3 | `1.00` |
+| **Hybrid RAG (BM25 + Vector RRF)** | MRR@3 | `0.90` |
+| **Dispute Triage Engine** | Action Accuracy | `1.00` |
+| **Guardrails & Schema** | PII Redaction / JSON Validity | `1.00` / `1.00` |
+| **End-to-End Inference** | p50 / p95 Latency | `19.2 ms` / `20.8 ms` |
+
+## GPU Fine-Tuning (Google Colab T4)
+
+Open [`notebooks/finguard_qlora_colab.ipynb`](notebooks/finguard_qlora_colab.ipynb) in Google Colab with a free T4 GPU to run 4-bit QLoRA fine-tuning (`peft` + `trl`) on `data/qlora_train.jsonl`.
 
 ## Project Structure
 

@@ -22,13 +22,13 @@ class DisputeTriageEngine:
         redacted_text = redact_pii(request.dispute_text)
         fraud_score = self.predictor.predict(request.transaction)
 
-        # Enrich retrieval query with semantic flags (avoid raw key=value token noise)
+        # Enrich retrieval query only with risk-relevant signals to avoid drowning out dispute text
         tx = request.transaction
-        semantic_hints = [tx.merchant_category.replace("_", " ")]
-        if tx.is_card_present == 0:
-            semantic_hints.append("card-not-present online")
-        else:
-            semantic_hints.append("card-present chip PIN in-person")
+        semantic_hints = []
+        if fraud_score.risk_tier != "low":
+            semantic_hints.append(tx.merchant_category.replace("_", " "))
+            if tx.is_card_present == 0:
+                semantic_hints.append("card-not-present unauthorized")
         if tx.country_mismatch == 1:
             semantic_hints.append("cross-border country mismatch overseas")
         if tx.velocity_1h >= 4:
@@ -40,7 +40,7 @@ class DisputeTriageEngine:
         if tx.distance_from_home_km > 200:
             semantic_hints.append("far from home skimming")
 
-        enriched_query = f"{redacted_text} {' '.join(semantic_hints)}"
+        enriched_query = f"{redacted_text} {' '.join(semantic_hints)}".strip()
         retrieved = self.retriever.retrieve(enriched_query, top_k=3)
         top_policy = retrieved[0]
 
